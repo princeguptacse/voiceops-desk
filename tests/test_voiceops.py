@@ -168,6 +168,11 @@ class TestVoiceOpsHTTPHandler(unittest.TestCase):
         self.assertFalse(ai_data["key_set"])
         self.assertEqual(ai_data["status"], "key not set")
 
+        status, md_report = self._dispatch("GET", f"/api/tickets/{tid}/report")
+        self.assertEqual(status, 200)
+        self.assertIn(f"# Incident Report: {tid}", md_report)
+        self.assertIn("Mitigation Runbook", md_report)
+
 
 if __name__ == "__main__":
     unittest.main()

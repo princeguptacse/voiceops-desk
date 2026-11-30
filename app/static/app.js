@@ -26,6 +26,7 @@
     recording: false,
     recognition: null,
     simTimer: null,
+    providers: null,
   };
 
   const els = {
@@ -37,6 +38,7 @@
     ttsToggleBtn: document.getElementById("tts-toggle-btn"),
     ttsLabel: document.getElementById("tts-label"),
     voiceOrb: document.getElementById("voice-orb"),
+    voiceEq: document.getElementById("voice-eq"),
     callStatusText: document.getElementById("call-status-text"),
     micBtn: document.getElementById("mic-btn"),
     micBtnLabel: document.getElementById("mic-btn-label"),
@@ -48,6 +50,7 @@
     commandForm: document.getElementById("command-form"),
     commandInput: document.getElementById("command-input"),
     commandFeedback: document.getElementById("command-feedback"),
+    cmdMicBtn: document.getElementById("cmd-mic-btn"),
     searchInput: document.getElementById("search-input"),
     ticketList: document.getElementById("ticket-list"),
     detailEmpty: document.getElementById("detail-empty"),
@@ -55,6 +58,7 @@
     detailId: document.getElementById("detail-id"),
     detailSevBadge: document.getElementById("detail-sev-badge"),
     detailSla: document.getElementById("detail-sla"),
+    detailCountdown: document.getElementById("detail-countdown"),
     detailTitle: document.getElementById("detail-title"),
     detailCaller: document.getElementById("detail-caller"),
     detailStatusSelect: document.getElementById("detail-status-select"),
@@ -73,12 +77,24 @@
     aiAnalysisBox: document.getElementById("ai-analysis-box"),
     detailEvents: document.getElementById("detail-events"),
     speakBriefBtn: document.getElementById("speak-brief-btn"),
+    exportReportLink: document.getElementById("export-report-link"),
+    webhookPreviewBtn: document.getElementById("webhook-preview-btn"),
+    webhookModal: document.getElementById("webhook-modal"),
+    webhookJsonBox: document.getElementById("webhook-json-box"),
+    closeWebhookBtn: document.getElementById("close-webhook-btn"),
     copyEscalationBtn: document.getElementById("copy-escalation-btn"),
+    openProvidersBtn: document.getElementById("open-providers-btn"),
+    providersModal: document.getElementById("providers-modal"),
+    providersTable: document.getElementById("providers-table"),
+    closeProvidersBtn: document.getElementById("close-providers-btn"),
     statTotal: document.getElementById("stat-total"),
     statOpen: document.getElementById("stat-open"),
     statP1: document.getElementById("stat-p1"),
     statResolved: document.getElementById("stat-resolved"),
+    sevStackedBar: document.getElementById("sev-stacked-bar"),
+    sevLegend: document.getElementById("sev-legend"),
     teamBars: document.getElementById("team-bars"),
+    globalActivityList: document.getElementById("global-activity-list"),
     toast: document.getElementById("toast"),
   };
 
@@ -89,11 +105,32 @@
     showToast._t = setTimeout(() => els.toast.classList.add("hidden"), 2500);
   }
 
-  function speak(text) {
-    if (!state.ttsEnabled || !("speechSynthesis" in window) || !text) return;
-    window.speechSynthesis.cancel();
+  function setEqMode(mode) {
+    els.voiceEq.className = mode ? `eq-bars ${mode}` : "eq-bars";
+  }
+
+  function speak(text, { pitch = 1.0, rate = 1.03, queue = false, onDone = null } = {}) {
+    if (!state.ttsEnabled || !("speechSynthesis" in window) || !text) {
+      if (onDone) onDone();
+      return;
+    }
+    if (!queue) {
+      window.speechSynthesis.cancel();
+    }
     const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 1.02;
+    utter.rate = rate;
+    utter.pitch = pitch;
+    setEqMode("speaking");
+    utter.onend = () => {
+      if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+        setEqMode(state.recording ? "recording" : "");
+      }
+      if (onDone) onDone();
+    };
+    utter.onerror = () => {
+      setEqMode("");
+      if (onDone) onDone();
+    };
     window.speechSynthesis.speak(utter);
   }
 
@@ -112,7 +149,8 @@
     if (!SpeechRec) {
       els.micBtn.disabled = true;
       els.micBtnLabel.textContent = "No Mic API";
-      els.micHint.textContent = "Use Chrome/Edge for live mic, or click any Demo Call above.";
+      els.cmdMicBtn.disabled = true;
+      els.micHint.textContent = "Use Chrome/Edge for live mic, or click any 2-Way Demo Call above.";
       els.micHint.classList.remove("hidden");
       return;
     }
@@ -129,6 +167,7 @@
       els.micBtnLabel.textContent = "Stop Mic";
       els.micBtn.classList.add("recording");
       els.voiceOrb.className = "voice-orb active";
+      setEqMode("recording");
       els.callStatusText.textContent = "Listening to caller...";
     };
 
@@ -148,6 +187,7 @@
       els.micBtnLabel.textContent = "Start Mic";
       els.micBtn.classList.remove("recording");
       els.voiceOrb.className = "voice-orb";
+      setEqMode("");
       els.callStatusText.textContent = "Ready for caller or simulation";
     };
 
@@ -156,16 +196,40 @@
       els.micBtnLabel.textContent = "Start Mic";
       els.micBtn.classList.remove("recording");
       els.voiceOrb.className = "voice-orb";
+      setEqMode("");
       els.callStatusText.textContent = "Ready for caller or simulation";
     };
 
     state.recognition = rec;
   }
 
+  function listenSingleCommand() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showToast("Voice commands require Chrome/Edge mic API.");
+      return;
+    }
+    const cmdRec = new SpeechRec();
+    cmdRec.lang = "en-US";
+    cmdRec.interimResults = false;
+    els.cmdMicBtn.textContent = "Listening...";
+    cmdRec.onresult = async (ev) => {
+      const spoken = ev.results[0][0].transcript;
+      els.commandInput.value = spoken;
+      await runVoiceCommand(spoken);
+    };
+    cmdRec.onerror = () => showToast("Could not capture command — try typing or clicking a chip.");
+    cmdRec.onend = () => {
+      els.cmdMicBtn.textContent = "Speak Cmd";
+    };
+    cmdRec.start();
+  }
+
   async function refreshHealth() {
     try {
       const health = await api("/api/health");
       const p = health.providers;
+      state.providers = p;
       if (p.cloud_ai_ready) {
         els.aiPill.textContent = `Cloud Key: ${p.llm_provider}`;
         els.aiPill.className = "key-chip connected";
@@ -173,8 +237,32 @@
         els.aiPill.textContent = "Cloud Key: key not set";
         els.aiPill.className = "key-chip";
       }
+      renderProvidersTable();
     } catch {
       els.aiPill.textContent = "Server offline";
+    }
+  }
+
+  function renderProvidersTable() {
+    if (!state.providers) return;
+    const p = state.providers;
+    const rows = [
+      ["Local Deterministic Triage", "Active (Zero-Key)", true],
+      ["Browser Web Speech (STT + TTS)", "speechSynthesis" in window ? "Active (On-Device)" : "Partial", true],
+      ["OpenAI (gpt-4o-mini)", p.openai_key, p.openai_key === "configured"],
+      ["Google Gemini (gemini-2.5-flash)", p.gemini_key, p.gemini_key === "configured"],
+      ["Deepgram Cloud STT", p.deepgram_key, p.deepgram_key === "configured"],
+      ["ElevenLabs Cloud TTS", p.elevenlabs_key, p.elevenlabs_key === "configured"],
+    ];
+    els.providersTable.innerHTML = "";
+    for (const [name, status, ok] of rows) {
+      const div = document.createElement("div");
+      div.className = "provider-row";
+      div.innerHTML = `
+        <strong>${name}</strong>
+        <span class="sev-badge ${ok ? "sev-P3" : "sev-P2"}">${status}</span>
+      `;
+      els.providersTable.appendChild(div);
     }
   }
 
@@ -186,16 +274,35 @@
     els.statP1.textContent = metrics.p1_critical;
     els.statResolved.textContent = metrics.resolved;
 
-    const counts = {};
+    // Severity breakdown bar
+    const sevCounts = { P1: 0, P2: 0, P3: 0 };
+    const teamCounts = {};
+    const allEvents = [];
     for (const t of state.tickets) {
-      counts[t.team] = (counts[t.team] || 0) + 1;
+      sevCounts[t.severity] = (sevCounts[t.severity] || 0) + 1;
+      teamCounts[t.team] = (teamCounts[t.team] || 0) + 1;
+      for (const ev of t.events || []) {
+        allEvents.push({ id: t.id, ...ev });
+      }
     }
-    const maxVal = Math.max(1, ...Object.values(counts));
+    const total = Math.max(1, state.tickets.length);
+    els.sevStackedBar.innerHTML = `
+      <div class="sev-seg-P1" style="width:${(sevCounts.P1 / total) * 100}%"></div>
+      <div class="sev-seg-P2" style="width:${(sevCounts.P2 / total) * 100}%"></div>
+      <div class="sev-seg-P3" style="width:${(sevCounts.P3 / total) * 100}%"></div>
+    `;
+    els.sevLegend.innerHTML = `
+      <span><strong>${sevCounts.P1}</strong> P1 Critical</span>
+      <span><strong>${sevCounts.P2}</strong> P2 High</span>
+      <span><strong>${sevCounts.P3}</strong> P3 Normal</span>
+    `;
+
+    const maxTeam = Math.max(1, ...Object.values(teamCounts));
     els.teamBars.innerHTML = "";
-    for (const [team, cnt] of Object.entries(counts)) {
+    for (const [team, cnt] of Object.entries(teamCounts)) {
       const row = document.createElement("div");
       row.className = "team-bar-row";
-      const pct = Math.round((cnt / maxVal) * 100);
+      const pct = Math.round((cnt / maxTeam) * 100);
       row.innerHTML = `
         <span>${team}</span>
         <div class="team-bar-track"><div class="team-bar-fill" style="width:${pct}%"></div></div>
@@ -203,6 +310,36 @@
       `;
       els.teamBars.appendChild(row);
     }
+
+    allEvents.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    els.globalActivityList.innerHTML = "";
+    for (const ev of allEvents.slice(0, 8)) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span><strong>${ev.id}</strong> &middot; ${ev.actor}: ${ev.action}</span><span class="muted">${ev.created_at.replace("T", " ").replace("Z", "")}</span>`;
+      els.globalActivityList.appendChild(li);
+    }
+  }
+
+  function updateSlaCountdown() {
+    const t = selectedTicket();
+    if (!t || els.detailContent.classList.contains("hidden")) return;
+    if (t.status === "Resolved") {
+      els.detailCountdown.textContent = "SLA Met · Resolved";
+      els.detailCountdown.className = "sla-live done";
+      return;
+    }
+    const createdMs = Date.parse(t.created_at);
+    const targetMs = createdMs + t.sla_minutes * 60 * 1000;
+    const diffSec = Math.floor((targetMs - Date.now()) / 1000);
+    if (diffSec <= 0) {
+      els.detailCountdown.textContent = "SLA Overdue";
+      els.detailCountdown.className = "sla-live breached";
+      return;
+    }
+    const mins = Math.floor(diffSec / 60);
+    const secs = diffSec % 60;
+    els.detailCountdown.textContent = `${mins}m ${String(secs).padStart(2, "0")}s left`;
+    els.detailCountdown.className = mins < 5 ? "sla-live breached" : "sla-live";
   }
 
   function renderTicketList() {
@@ -264,6 +401,7 @@
     els.detailSla.textContent = `${ticket.sla_minutes}m SLA`;
     els.detailTitle.textContent = ticket.title;
     els.detailCaller.textContent = `Reported by ${ticket.caller} • Updated ${ticket.updated_at}`;
+    els.exportReportLink.href = `/api/tickets/${encodeURIComponent(ticket.id)}/report`;
 
     els.detailStatusSelect.value = ticket.status;
     els.detailSeveritySelect.value = ticket.severity;
@@ -329,6 +467,7 @@
       li.append(left, right);
       els.detailEvents.appendChild(li);
     }
+    updateSlaCountdown();
   }
 
   function selectedTicket() {
@@ -350,7 +489,7 @@
     renderDetail(selectedTicket());
   }
 
-  async function submitTranscript(transcript, caller) {
+  async function submitTranscript(transcript, caller, { queueReply = false } = {}) {
     const res = await api("/api/intake", {
       method: "POST",
       body: JSON.stringify({ transcript, caller }),
@@ -358,7 +497,7 @@
     state.selectedId = res.ticket.id;
     await loadTickets();
     showToast(`Logged ${res.ticket.id} as ${res.ticket.severity} (${res.ticket.team})`);
-    speak(res.ticket.spoken_brief);
+    speak(res.ticket.spoken_brief, { queue: queueReply });
   }
 
   async function updateSelectedTicket(updates) {
@@ -397,7 +536,11 @@
     let idx = 0;
 
     els.voiceOrb.className = "voice-orb sim";
-    els.callStatusText.textContent = `Streaming call from ${preset.caller}...`;
+    els.callStatusText.textContent = `Inbound call: ${preset.caller}`;
+    setEqMode("speaking");
+
+    // 2-way voice simulation: speak customer's report aloud while streaming transcript, then AI replies
+    speak(preset.transcript, { pitch: 1.12, rate: 1.08 });
 
     state.simTimer = setInterval(async () => {
       if (idx < words.length) {
@@ -407,9 +550,9 @@
         clearInterval(state.simTimer);
         els.voiceOrb.className = "voice-orb";
         els.callStatusText.textContent = "Ready for caller or simulation";
-        await submitTranscript(preset.transcript, preset.caller);
+        await submitTranscript(preset.transcript, preset.caller, { queueReply: true });
       }
-    }, 32);
+    }, 55);
   }
 
   // Navigation tabs
@@ -437,11 +580,14 @@
     else state.recognition.start();
   });
 
+  els.cmdMicBtn.addEventListener("click", listenSingleCommand);
+
   els.ttsToggleBtn.addEventListener("click", () => {
     state.ttsEnabled = !state.ttsEnabled;
     els.ttsLabel.textContent = state.ttsEnabled ? "Audio On" : "Audio Off";
     if (!state.ttsEnabled && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
+      setEqMode("");
     }
   });
 
@@ -462,7 +608,9 @@
 
   els.clearTranscriptBtn.addEventListener("click", () => {
     clearInterval(state.simTimer);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     els.voiceOrb.className = "voice-orb";
+    setEqMode("");
     els.callStatusText.textContent = "Ready for caller or simulation";
     els.transcriptInput.value = "";
   });
@@ -506,12 +654,33 @@
     if (t) speak(t.spoken_brief);
   });
 
+  els.webhookPreviewBtn.addEventListener("click", () => {
+    const t = selectedTicket();
+    if (!t) return;
+    const payload = {
+      event: "voiceops.incident.triaged",
+      ticket_id: t.id,
+      severity: t.severity,
+      sla_minutes: t.sla_minutes,
+      service: t.service,
+      assigned_team: t.team,
+      signals: t.signals,
+      slack_text: t.escalation_message,
+    };
+    els.webhookJsonBox.textContent = JSON.stringify(payload, null, 2);
+    els.webhookModal.classList.remove("hidden");
+  });
+
+  els.closeWebhookBtn.addEventListener("click", () => els.webhookModal.classList.add("hidden"));
+  els.openProvidersBtn.addEventListener("click", () => els.providersModal.classList.remove("hidden"));
+  els.closeProvidersBtn.addEventListener("click", () => els.providersModal.classList.add("hidden"));
+
   els.copyEscalationBtn.addEventListener("click", async () => {
     const t = selectedTicket();
     if (!t) return;
     try {
       await navigator.clipboard.writeText(t.escalation_message);
-      showToast("Escalation brief copied!");
+      showToast("Slack escalation brief copied!");
     } catch {
       showToast("Clipboard unavailable");
     }
@@ -545,4 +714,5 @@
   initSpeechRecognition();
   refreshHealth();
   loadTickets(true);
+  setInterval(updateSlaCountdown, 1000);
 })();

@@ -34,6 +34,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
           <span>SLA &amp; Overview</span>
         </button>
+        <button id="open-providers-btn" class="nav-item" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>AI &amp; Voice Stack</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -42,7 +46,7 @@
             <span class="status-dot online"></span>
             <strong>Local Triage Engine</strong>
           </div>
-          <p class="engine-desc">Zero-key real-time voice classification &amp; runbooks active.</p>
+          <p class="engine-desc">Deterministic voice triage, SLA timers &amp; runbooks active without API keys.</p>
           <div id="ai-pill" class="key-chip">Cloud Key: key not set</div>
         </div>
       </div>
@@ -55,7 +59,7 @@
         <div class="header-title">
           <h1 id="view-heading">Live Call Desk</h1>
           <span class="header-sep">/</span>
-          <span class="header-crumb">Voice Intake &amp; Triage</span>
+          <span class="header-crumb">2-Way Voice Triage &amp; Incident Command</span>
         </div>
 
         <div class="header-actions">
@@ -91,8 +95,16 @@
               </button>
             </div>
 
+            <!-- Live Equalizer Bars -->
+            <div id="voice-eq" class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+
             <div class="sim-strip">
-              <span class="sim-label">Demo Calls:</span>
+              <span class="sim-label">2-Way Demo Call:</span>
               <button class="sim-pill" type="button" data-preset="checkout">Checkout 502</button>
               <button class="sim-pill" type="button" data-preset="sso">SSO Loop</button>
               <button class="sim-pill" type="button" data-preset="billing">Invoice Delay</button>
@@ -134,7 +146,7 @@
           <div id="detail-empty" class="empty-stage">
             <div class="empty-icon">VO</div>
             <h2>Select an incident</h2>
-            <p>Choose a ticket from the queue or click a Demo Call to watch real-time voice triage.</p>
+            <p>Choose a ticket from the queue or click a Demo Call to hear live 2-way voice triage.</p>
           </div>
 
           <div id="detail-content" class="detail-inner hidden">
@@ -145,6 +157,7 @@
                   <span id="detail-id" class="mono-id">VO-1042</span>
                   <span id="detail-sev-badge" class="sev-badge sev-P1">P1 Critical</span>
                   <span id="detail-sla" class="meta-chip">15m SLA</span>
+                  <span id="detail-countdown" class="sla-live">14m 59s left</span>
                 </div>
                 <h2 id="detail-title">Incident Title</h2>
                 <p id="detail-caller" class="ticket-caller"></p>
@@ -160,10 +173,12 @@
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                   Speak Brief
                 </button>
-                <button id="copy-escalation-btn" class="btn btn-outline btn-sm" type="button">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                  Copy Brief
+                <button id="webhook-preview-btn" class="btn btn-outline btn-sm" type="button">
+                  Webhook
                 </button>
+                <a id="export-report-link" class="btn btn-outline btn-sm" href="#" download>
+                  Export .md
+                </a>
               </div>
             </div>
 
@@ -217,8 +232,10 @@
             <div class="two-col-cards">
               <div class="section-card">
                 <div class="section-head">
-                  <h3>Operator Commands</h3>
-                  <span id="command-feedback" class="cmd-status"></span>
+                  <h3>Hands-Free Commands</h3>
+                  <button id="cmd-mic-btn" class="btn btn-outline btn-xs" type="button">
+                    Speak Cmd
+                  </button>
                 </div>
                 <div class="cmd-chips">
                   <button class="cmd-btn" type="button" data-cmd="Escalate to P1">Escalate P1</button>
@@ -227,9 +244,10 @@
                   <button class="cmd-btn cmd-resolve" type="button" data-cmd="Resolve ticket">Resolve</button>
                 </div>
                 <form id="command-form" class="cmd-input-row">
-                  <input id="command-input" type="text" placeholder="Type voice command (e.g. 'Assign to SRE')..." />
+                  <input id="command-input" type="text" placeholder="Say or type command (e.g. 'Assign to SRE')..." />
                   <button class="btn btn-outline btn-xs" type="submit">Run</button>
                 </form>
+                <div id="command-feedback" class="cmd-status"></div>
               </div>
 
               <div class="section-card">
@@ -281,27 +299,67 @@
             <span class="stat-foot">15-minute SLA target</span>
           </div>
           <div class="stat-card stat-success">
-            <span class="stat-label">Resolved</span>
-            <strong id="stat-resolved" class="stat-num">0</strong>
-            <span class="stat-foot">Avg triage: 1.8s</span>
+            <span class="stat-label">Triage Speedup</span>
+            <strong class="stat-num">1.8s</strong>
+            <span class="stat-foot">vs ~14m manual triage</span>
+          </div>
+        </div>
+
+        <div class="two-col-cards">
+          <div class="section-card">
+            <h3>Severity Distribution</h3>
+            <div id="sev-stacked-bar" class="sev-stacked-bar"></div>
+            <div id="sev-legend" class="sev-legend"></div>
+          </div>
+
+          <div class="section-card">
+            <h3>Team Workload Distribution</h3>
+            <div id="team-bars" class="team-bars"></div>
           </div>
         </div>
 
         <div class="section-card">
-          <h3>Team Workload Distribution</h3>
-          <div id="team-bars" class="team-bars"></div>
+          <h3>Recent Cross-Desk Activity</h3>
+          <ul id="global-activity-list" class="audit-list"></ul>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Hidden compatibility controls so status/priority updates stay synced -->
+  <!-- Webhook / Slack Payload Modal -->
+  <div id="webhook-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="webhook-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="webhook-title">Slack / PagerDuty Escalation Payload</h3>
+        <button id="close-webhook-btn" class="btn btn-ghost btn-xs" type="button">Close</button>
+      </div>
+      <p class="modal-sub">Ready-to-dispatch JSON webhook &amp; Slack summary for this incident.</p>
+      <pre id="webhook-json-box" class="modal-code"></pre>
+      <div class="modal-foot">
+        <button id="copy-escalation-btn" class="btn btn-primary btn-sm" type="button">Copy Slack Brief</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI & Voice Stack Modal -->
+  <div id="providers-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="providers-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="providers-title">AI &amp; Voice Provider Stack</h3>
+        <button id="close-providers-btn" class="btn btn-ghost btn-xs" type="button">Close</button>
+      </div>
+      <p class="modal-sub">VoiceOps works out of the box with zero keys. Optional keys unlock cloud models.</p>
+      <div id="providers-table" class="providers-list"></div>
+    </div>
+  </div>
+
+  <!-- Hidden compatibility elements -->
   <select id="detail-severity-select" class="hidden" aria-hidden="true">
     <option value="P1">P1</option>
     <option value="P2">P2</option>
     <option value="P3">P3</option>
   </select>
-  <button id="stop-speak-btn" class="hidden" type="button" aria-hidden="true"></button>
+  <span id="stat-resolved" class="hidden" aria-hidden="true"></span>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script src="/static/app.js"></script>

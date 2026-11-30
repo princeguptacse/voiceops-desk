@@ -72,6 +72,11 @@ def make_handler(app_state: VoiceOpsApplication) -> type[BaseHTTPRequestHandler]
                 self._send_file(STATIC_DIR / "index.html")
                 return
 
+            if path == "/favicon.ico":
+                self.send_response(HTTPStatus.NO_CONTENT)
+                self.end_headers()
+                return
+
             if path.startswith("/static/"):
                 rel = unquote(path[len("/static/") :])
                 candidate = (STATIC_DIR / rel).resolve()
@@ -106,6 +111,38 @@ def make_handler(app_state: VoiceOpsApplication) -> type[BaseHTTPRequestHandler]
                         "metrics": app_state.store.metrics(),
                     },
                 )
+                return
+
+            if path.startswith("/api/tickets/") and path.endswith("/report"):
+                ticket_id = unquote(path[len("/api/tickets/") : -len("/report")]).strip("/")
+                ticket = app_state.store.get_ticket(ticket_id)
+                if not ticket:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Ticket {ticket_id} not found"})
+                    return
+                runbook_md = "\n".join(
+                    f"- [{'x' if s.get('done') else ' '}] {s.get('label', '')}"
+                    for s in ticket.get("runbook_steps", [])
+                )
+                signals_md = ", ".join(ticket.get("signals", []))
+                summary_md = "\n".join(f"- {b}" for b in ticket.get("summary_bullets", []))
+                report = (
+                    f"# Incident Report: {ticket['id']} — {ticket['title']}\n\n"
+                    f"- **Severity:** {ticket['severity']} ({ticket['sla_minutes']}m SLA)\n"
+                    f"- **Status:** {ticket['status']}\n"
+                    f"- **Service:** {ticket['service']} ({ticket['category']})\n"
+                    f"- **Owning Team:** {ticket['team']}\n"
+                    f"- **Caller:** {ticket['caller']}\n"
+                    f"- **Detected Signals:** {signals_md}\n\n"
+                    f"## Call Summary\n{summary_md}\n\n"
+                    f"## Mitigation Runbook\n{runbook_md}\n\n"
+                    f"## Raw Transcript\n> {ticket['transcript']}\n"
+                ).encode("utf-8")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/markdown; charset=utf-8")
+                self.send_header("Content-Disposition", f'attachment; filename="{ticket_id}-report.md"')
+                self.send_header("Content-Length", str(len(report)))
+                self.end_headers()
+                self.wfile.write(report)
                 return
 
             if path.startswith("/api/tickets/"):
