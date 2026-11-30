@@ -33,7 +33,8 @@ def make_handler(app_state: VoiceOpsApplication) -> type[BaseHTTPRequestHandler]
         protocol_version = "HTTP/1.1"
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-            sys.stdout.write(f"[VoiceOps] {self.address_string()} - {format % args}\n")
+            client = getattr(self, "client_address", ("client", 0))[0]
+            sys.stdout.write(f"[VoiceOps] {client} - {format % args}\n")
             sys.stdout.flush()
 
         def _send_json(self, status: int, payload: dict[str, Any]) -> None:

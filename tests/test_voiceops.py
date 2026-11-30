@@ -173,6 +173,30 @@ class TestVoiceOpsHTTPHandler(unittest.TestCase):
         self.assertIn(f"# Incident Report: {tid}", md_report)
         self.assertIn("Mitigation Runbook", md_report)
 
+    def test_vercel_handler_rewrite_normalization(self) -> None:
+        from api.index import handler as vercel_handler
+
+        sock = _FakeSocket(b"GET /api/index?__path=/api/tickets&severity=P1 HTTP/1.1\r\nHost: x\r\n\r\n")
+        h = vercel_handler.__new__(vercel_handler)
+        h.rfile = sock.makefile("rb")
+        h.wfile = sock.makefile("wb")
+        h.client_address = ("127.0.0.1", 0)
+        h.server = type("DummyServer", (), {"server_name": "vercel", "server_port": 443})()
+        h.request = sock
+        h.requestline = ""
+        h.command = ""
+        h.path = ""
+        h.request_version = "HTTP/1.1"
+        h.close_connection = True
+        h.log_message = lambda *args, **kwargs: None  # type: ignore[method-assign]
+        h.handle_one_request()
+
+        raw = sock.raw_response().decode("utf-8", errors="replace")
+        head, _, resp_body = raw.partition("\r\n\r\n")
+        self.assertEqual(int(head.splitlines()[0].split()[1]), 200)
+        data = json.loads(resp_body)
+        self.assertTrue(all(t["severity"] == "P1" for t in data["tickets"]))
+
 
 if __name__ == "__main__":
     unittest.main()
