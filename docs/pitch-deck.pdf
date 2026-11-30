@@ -1,0 +1,282 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R ] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 445] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1681 >>
+stream
+0.97 0.98 0.99 rg
+0 0 792 445 re f
+0.07 0.10 0.16 rg
+0 359 792 86 re f
+0.08 0.72 0.65 rg
+0 355 792 4 re f
+BT /F2 10 Tf 0.49 0.83 0.99 rg
+44 417 Td (VOICEOPS DESK | ROUND 2 PROTOTYPE) Tj ET
+BT /F2 21 Tf 1 1 1 rg
+44 383 Td (VoiceOps Desk: Hands-Free Voice Support & Incident Command) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 323 Td (One-Line Summary) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 305 Td (- Turn chaotic inbound support and outage voice calls into triaged P1/P2/P3 tickets, runbooks, and) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 290 Td (  spoken operator briefings in under 2 seconds.) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 264 Td (What We Built in This Prototype) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 246 Td (- Live Web Speech API voice capture + 3 instant no-mic call simulation presets.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 228 Td (- Deterministic real-time triage engine extracting HTTP error codes, failure rates, impacted) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 213 Td (  users, regions, SLA targets, and team routing.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 195 Td (- Hands-free voice command console \('Escalate to P1', 'Assign to Payments', 'Read summary',) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 180 Td (  'Resolve ticket'\) with spoken TTS readback.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 162 Td (- Zero-dependency Dockerized Python + SQLite app running out of the box with no secret keys) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 147 Td (  required.) Tj ET
+0.85 0.88 0.92 RG 1 w 44 34 m 748 34 l S
+BT /F1 9 Tf 0.40 0.46 0.55 rg
+44 18 Td (VoiceOps Desk | Hackathon Round 2 Pitch Deck) Tj ET
+BT /F2 9 Tf 0.40 0.46 0.55 rg
+705 18 Td (Slide 1 / 5) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 445] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2119 >>
+stream
+0.97 0.98 0.99 rg
+0 0 792 445 re f
+0.07 0.10 0.16 rg
+0 359 792 86 re f
+0.08 0.72 0.65 rg
+0 355 792 4 re f
+BT /F2 10 Tf 0.49 0.83 0.99 rg
+44 417 Td (1. PROBLEM & SOLUTION) Tj ET
+BT /F2 21 Tf 1 1 1 rg
+44 383 Td (Outage & Support Calls Break Down Under Manual Triage) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 323 Td (Who Has This Problem) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 305 Td (- On-call SREs, customer support leads, and merchant operations teams at SaaS, fintech, and) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 290 Td (  e-commerce companies handling urgent voice escalations.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 272 Td (- During live incidents \(e.g., UPI/checkout 502 spikes or SSO lockouts\), operators juggle phone) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 257 Td (  calls, Slack threads, and ticketing forms manually.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 239 Td (- Critical details \(error codes, % affected, region\) get lost or misrouted, adding 10-20 minutes) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 224 Td (  to Mean Time to Acknowledge \(MTTA\).) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 198 Td (How VoiceOps Desk Solves It) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 180 Td (- Instant Voice-to-Ticket Triage: Captures live speech \(or call transcripts\), extracts technical) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 165 Td (  signals, scores severity \(P1 15m / P2 60m / P3 240m\), and assigns the owning team automatically.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 147 Td (- Actionable Runbooks & Comms: Generates a tailored mitigation checklist and copy-ready) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 132 Td (  Slack/PagerDuty escalation brief immediately.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 114 Td (- Hands-Free Command Loop: Operators update severity, reassign teams, resolve incidents, and hear) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 99 Td (  spoken TTS summaries without switching tabs.) Tj ET
+0.85 0.88 0.92 RG 1 w 44 34 m 748 34 l S
+BT /F1 9 Tf 0.40 0.46 0.55 rg
+44 18 Td (VoiceOps Desk | Hackathon Round 2 Pitch Deck) Tj ET
+BT /F2 9 Tf 0.40 0.46 0.55 rg
+705 18 Td (Slide 2 / 5) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 445] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 1829 >>
+stream
+0.97 0.98 0.99 rg
+0 0 792 445 re f
+0.07 0.10 0.16 rg
+0 359 792 86 re f
+0.08 0.72 0.65 rg
+0 355 792 4 re f
+BT /F2 10 Tf 0.49 0.83 0.99 rg
+44 417 Td (2. WHO IT IS FOR & MARKET SIZE) Tj ET
+BT /F2 21 Tf 1 1 1 rg
+44 383 Td (Built for High-Velocity Support & On-Call Operations Teams) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 323 Td (Target Users \(Primary ICP\)) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 305 Td (- Tier-2/Tier-3 Technical Support Teams & Incident Commanders at 20-500 person B2B SaaS,) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 290 Td (  Fintech/Payments, and Logistics companies.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 272 Td (- Managed Service Providers \(MSPs\) and D2C Merchant Ops desks where voice escalations directly) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 257 Td (  impact revenue and SLA penalties.) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 231 Td (How Many Users There Could Be \(Market Sizing\)) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 213 Td (- Global TAM: ~180,000+ mid-market SaaS, fintech, and digital commerce companies operating) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 198 Td (  dedicated support and on-call incident desks \(~1.5M+ support/SRE seats\).) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 180 Td (- Serviceable Addressable Market \(SAM\): ~45,000 English-first tech and payments ops teams actively) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 165 Td (  adopting AI support tooling.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 147 Td (- Initial Beachhead \(Year-1 SOM\): 250 teams across India, SEA, and North America at) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 132 Td (  $149/team/month \(~$447K ARR\).) Tj ET
+0.85 0.88 0.92 RG 1 w 44 34 m 748 34 l S
+BT /F1 9 Tf 0.40 0.46 0.55 rg
+44 18 Td (VoiceOps Desk | Hackathon Round 2 Pitch Deck) Tj ET
+BT /F2 9 Tf 0.40 0.46 0.55 rg
+705 18 Td (Slide 3 / 5) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 445] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 2265 >>
+stream
+0.97 0.98 0.99 rg
+0 0 792 445 re f
+0.07 0.10 0.16 rg
+0 359 792 86 re f
+0.08 0.72 0.65 rg
+0 355 792 4 re f
+BT /F2 10 Tf 0.49 0.83 0.99 rg
+44 417 Td (3. DEPENDENCIES & RESILIENCE) Tj ET
+BT /F2 21 Tf 1 1 1 rg
+44 383 Td (Voice Tools, AI Models & Cost/Outage Fallback Strategy) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 323 Td (Core Dependencies) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 305 Td (- Voice Capture & Synthesis: Default uses zero-cost Browser Web Speech API \(STT + TTS\). Optional) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 290 Td (  Deepgram \(STT\) and ElevenLabs \(TTS\) for PSTN/telephony audio.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 272 Td (- AI Synthesis Models: Optional OpenAI \(gpt-4o-mini\) or Google Gemini \(gemini-2.5-flash\) for) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 257 Td (  deeper root-cause and customer comms drafting.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 239 Td (- Infrastructure: Self-hosted Python 3.11 + SQLite inside Docker \(zero proprietary SaaS database) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 224 Td (  lock-in\).) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 198 Td (What Happens If External Services Get Costly or Stop Working) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 180 Td (- LLM Outage or Cost Spike: VoiceOps Desk runs a deterministic local triage engine \(weighted) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 165 Td (  severity scoring, regex entity extraction, category runbooks\) at $0 API cost and <2s latency. If) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 150 Td (  API keys are missing or upstream fails, it seamlessly serves local triage instead of crashing.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 132 Td (- Cloud Voice API Outage: Automatically falls back to on-device Browser Web Speech API or) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 117 Td (  text/webhook transcript ingestion.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 99 Td (- Model Portability: Provider adapter supports switching between OpenAI, Gemini, or local) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 84 Td (  Ollama/open-weight models via one env variable.) Tj ET
+0.85 0.88 0.92 RG 1 w 44 34 m 748 34 l S
+BT /F1 9 Tf 0.40 0.46 0.55 rg
+44 18 Td (VoiceOps Desk | Hackathon Round 2 Pitch Deck) Tj ET
+BT /F2 9 Tf 0.40 0.46 0.55 rg
+705 18 Td (Slide 4 / 5) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 445] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 1988 >>
+stream
+0.97 0.98 0.99 rg
+0 0 792 445 re f
+0.07 0.10 0.16 rg
+0 359 792 86 re f
+0.08 0.72 0.65 rg
+0 355 792 4 re f
+BT /F2 10 Tf 0.49 0.83 0.99 rg
+44 417 Td (4. LAUNCH PLAN) Tj ET
+BT /F2 21 Tf 1 1 1 rg
+44 383 Td (Go-To-Market: Reaching First Users and Scaling) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 323 Td (Phase 1: First 15 Design Partners \(Weeks 1-4\)) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 305 Td (- Open-source self-hostable Docker edition on GitHub so engineering/support leads can test locally) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 290 Td (  in 60 seconds with zero API keys.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 272 Td (- Direct outreach in DevOps/SRE & SaaS Support communities \(India SaaS, DevOps Slack groups,) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 257 Td (  Hacker News Show HN, Product Hunt\).) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 239 Td (- Onboard 10-15 fintech & B2B SaaS support desks for free 30-day shadow-triage pilots, measuring) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 224 Td (  MTTA reduction.) Tj ET
+BT /F2 13 Tf 0.09 0.15 0.28 rg
+44 198 Td (Phase 2 & 3: Conversion & Compounding Growth \(Months 2-12\)) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 180 Td (- Launch Cloud Team Tier \($49 starter / $149 pro / $499 enterprise\) with Slack, PagerDuty, Jira,) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 165 Td (  and Twilio/Exotel voice webhook bridges.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 147 Td (- Bottom-up virality: every Slack escalation card and incident brief links back to the live) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 132 Td (  VoiceOps workbench.) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 114 Td (- Partner with MSPs and B2B call-center agencies who bundle VoiceOps Desk for their mid-market) Tj ET
+BT /F1 11 Tf 0.16 0.20 0.27 rg
+52 99 Td (  clients.) Tj ET
+0.85 0.88 0.92 RG 1 w 44 34 m 748 34 l S
+BT /F1 9 Tf 0.40 0.46 0.55 rg
+44 18 Td (VoiceOps Desk | Hackathon Round 2 Pitch Deck) Tj ET
+BT /F2 9 Tf 0.40 0.46 0.55 rg
+705 18 Td (Slide 5 / 5) Tj ET
+endstream
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000143 00000 n 
+0000000213 00000 n 
+0000000288 00000 n 
+0000000424 00000 n 
+0000002157 00000 n 
+0000002293 00000 n 
+0000004464 00000 n 
+0000004601 00000 n 
+0000006483 00000 n 
+0000006621 00000 n 
+0000008939 00000 n 
+0000009077 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R >>
+startxref
+11118
+%%EOF

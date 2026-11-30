@@ -1,0 +1,15 @@
+services:
+  voiceops:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3000
+      - DB_PATH=/data/voiceops.db
+    volumes:
+      - voiceops_data:/data
+    restart: unless-stopped
+
+volumes:
+  voiceops_data:
