@@ -37,6 +37,7 @@
     listeningBadge: document.getElementById("listening-badge"),
     waveform: document.getElementById("waveform"),
     micBtn: document.getElementById("mic-btn"),
+    micBtnLabel: document.getElementById("mic-btn-label"),
     stopSpeakBtn: document.getElementById("stop-speak-btn"),
     micHint: document.getElementById("mic-hint"),
     callerInput: document.getElementById("caller-input"),
@@ -67,6 +68,7 @@
     detailSummary: document.getElementById("detail-summary"),
     detailTranscript: document.getElementById("detail-transcript"),
     detailRunbook: document.getElementById("detail-runbook"),
+    runbookProgress: document.getElementById("runbook-progress"),
     aiEnhanceBtn: document.getElementById("ai-enhance-btn"),
     aiKeyBanner: document.getElementById("ai-key-banner"),
     aiAnalysisBox: document.getElementById("ai-analysis-box"),
@@ -87,7 +89,7 @@
     if (!state.ttsEnabled || !("speechSynthesis" in window) || !text) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 1.04;
+    utter.rate = 1.02;
     utter.pitch = 1.0;
     window.speechSynthesis.speak(utter);
   }
@@ -104,42 +106,47 @@
     return data;
   }
 
-  function drawWaveform() {
+  function drawEqualizer() {
     const ctx = els.waveform.getContext("2d");
     const w = els.waveform.width;
     const h = els.waveform.height;
     ctx.clearRect(0, 0, w, h);
 
     const active = state.recording || state.simulating;
-    state.wavePhase += active ? 0.18 : 0.04;
+    state.wavePhase += active ? 0.16 : 0.04;
 
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = state.recording ? "#ef4444" : state.simulating ? "#14b8a6" : "#3b82f6";
-    ctx.beginPath();
+    const bars = 44;
+    const gap = w / bars;
+    const barW = Math.max(4, gap * 0.52);
 
-    const amp = active ? 20 : 4;
-    for (let x = 0; x < w; x += 3) {
-      const env = Math.sin((x / w) * Math.PI);
-      const y =
-        h / 2 +
-        Math.sin(x * 0.045 + state.wavePhase) * amp * env +
-        Math.cos(x * 0.09 - state.wavePhase * 1.4) * (amp * 0.45) * env;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    ctx.fillStyle = state.recording ? "#dc2626" : state.simulating ? "#0d9488" : "#cbd5e1";
+
+    for (let i = 0; i < bars; i++) {
+      const env = Math.sin((i / (bars - 1)) * Math.PI);
+      const wave = Math.abs(Math.sin(i * 0.42 + state.wavePhase) * Math.cos(i * 0.17 - state.wavePhase * 0.7));
+      const barH = active ? 8 + wave * (h - 14) * (0.45 + 0.55 * env) : 6 + wave * 10 * env;
+      const x = i * gap + (gap - barW) / 2;
+      const y = (h - barH) / 2;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, barW, barH, 3);
+      } else {
+        ctx.rect(x, y, barW, barH);
+      }
+      ctx.fill();
     }
-    ctx.stroke();
-    requestAnimationFrame(drawWaveform);
+    requestAnimationFrame(drawEqualizer);
   }
 
   function updateListeningBadge() {
     if (state.recording) {
-      els.listeningBadge.textContent = "Mic Live";
+      els.listeningBadge.textContent = "Listening";
       els.listeningBadge.className = "badge badge-live";
     } else if (state.simulating) {
       els.listeningBadge.textContent = "Call Streaming";
       els.listeningBadge.className = "badge badge-sim";
     } else {
-      els.listeningBadge.textContent = "Idle";
+      els.listeningBadge.textContent = "Ready";
       els.listeningBadge.className = "badge badge-idle";
     }
   }
@@ -147,16 +154,16 @@
   function initSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      els.voicePill.textContent = "Voice: Typed + Sim Mode (No Browser STT)";
-      els.voicePill.className = "pill pill-warn";
+      els.voicePill.textContent = "Voice: Sample & Text Mode";
+      els.voicePill.className = "pill pill-info";
       els.micBtn.disabled = true;
-      els.micBtn.textContent = "Mic Unavailable (Use Presets/Text)";
+      els.micBtnLabel.textContent = "Mic Unsupported in Browser";
       els.micHint.textContent =
-        "This browser lacks Web Speech STT. Use the Call Simulation presets or type directly.";
+        "Use Chrome/Edge for live mic speech, or click any sample inbound call card below.";
       return;
     }
 
-    els.voicePill.textContent = "Voice: Web Speech STT + TTS Ready";
+    els.voicePill.textContent = "Voice: Mic + Speech Ready";
     els.voicePill.className = "pill pill-info";
 
     const rec = new SpeechRec();
@@ -168,7 +175,7 @@
     rec.onstart = () => {
       state.recording = true;
       finalBuffer = els.transcriptInput.value ? els.transcriptInput.value + " " : "";
-      els.micBtn.textContent = "Stop & Capture";
+      els.micBtnLabel.textContent = "Stop Listening";
       els.micBtn.classList.add("recording");
       updateListeningBadge();
     };
@@ -187,16 +194,16 @@
     };
 
     rec.onerror = (event) => {
-      showToast(`Mic notice: ${event.error}. You can also type or run a preset.`);
+      showToast(`Mic notice: ${event.error}. You can use a sample call or type instead.`);
       state.recording = false;
-      els.micBtn.textContent = "Start Mic Intake";
+      els.micBtnLabel.textContent = "Tap to Speak (Mic)";
       els.micBtn.classList.remove("recording");
       updateListeningBadge();
     };
 
     rec.onend = () => {
       state.recording = false;
-      els.micBtn.textContent = "Start Mic Intake";
+      els.micBtnLabel.textContent = "Tap to Speak (Mic)";
       els.micBtn.classList.remove("recording");
       updateListeningBadge();
     };
@@ -212,7 +219,7 @@
         els.aiPill.textContent = `Cloud AI: Connected (${p.llm_provider})`;
         els.aiPill.className = "pill pill-ok";
       } else {
-        els.aiPill.textContent = "Cloud AI: key not set (Local Engine)";
+        els.aiPill.textContent = "Cloud AI: key not set (Local Mode)";
         els.aiPill.className = "pill pill-warn";
       }
     } catch {
@@ -241,7 +248,7 @@
 
     els.ticketList.innerHTML = "";
     if (!filtered.length) {
-      els.ticketList.innerHTML = '<div class="empty-state">No incidents match the current filter.</div>';
+      els.ticketList.innerHTML = '<div class="empty-state">No incidents match this filter.</div>';
       return;
     }
 
@@ -252,7 +259,7 @@
         <div class="ticket-card-top">
           <div>
             <span class="ticket-id">${t.id}</span>
-            <span class="sev-badge sev-${t.severity}">${t.severity}</span>
+            <span class="sev-pill sev-${t.severity}">${t.severity}</span>
           </div>
           <span class="status-tag ${t.status}">${t.status}</span>
         </div>
@@ -284,10 +291,10 @@
 
     els.detailId.textContent = ticket.id;
     els.detailSevBadge.textContent = ticket.severity;
-    els.detailSevBadge.className = `sev-badge sev-${ticket.severity}`;
+    els.detailSevBadge.className = `sev-pill sev-${ticket.severity}`;
     els.detailSla.textContent = `SLA: ${ticket.sla_minutes}m`;
     els.detailTitle.textContent = ticket.title;
-    els.detailCaller.textContent = `Caller: ${ticket.caller} • Updated ${ticket.updated_at}`;
+    els.detailCaller.textContent = `Reported by ${ticket.caller} • Last updated ${ticket.updated_at}`;
 
     els.detailStatusSelect.value = ticket.status;
     els.detailSeveritySelect.value = ticket.severity;
@@ -313,15 +320,19 @@
 
     els.detailTranscript.textContent = ticket.transcript;
 
+    const steps = ticket.runbook_steps || [];
+    const doneSteps = steps.filter((s) => s.done).length;
+    els.runbookProgress.textContent = `${doneSteps} of ${steps.length} completed`;
+
     els.detailRunbook.innerHTML = "";
-    for (const step of ticket.runbook_steps || []) {
+    for (const step of steps) {
       const label = document.createElement("label");
       label.className = `runbook-item${step.done ? " done" : ""}`;
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.checked = Boolean(step.done);
       cb.addEventListener("change", async () => {
-        const updatedSteps = ticket.runbook_steps.map((s) =>
+        const updatedSteps = steps.map((s) =>
           s.id === step.id ? { ...s, done: cb.checked } : s
         );
         await updateSelectedTicket({ runbook_steps: updatedSteps });
@@ -335,7 +346,7 @@
     els.aiKeyBanner.classList.add("hidden");
     els.aiAnalysisBox.textContent =
       ticket.ai_analysis ||
-      'Click "Run Cloud AI Deep-Dive" to generate root-cause & comms synthesis (uses local fallback if cloud key is not set).';
+      'Click "Run Cloud AI Deep-Dive" to generate root-cause & customer comms synthesis (automatically uses local triage fallback if no API key is set).';
 
     els.detailEvents.innerHTML = "";
     for (const ev of ticket.events || []) {
@@ -362,8 +373,7 @@
     if (selectFirst && state.tickets.length && !state.selectedId) {
       state.selectedId = state.tickets[0].id;
     }
-    const current = selectedTicket();
-    if (!current && state.tickets.length) {
+    if (!selectedTicket() && state.tickets.length) {
       state.selectedId = state.tickets[0].id;
     }
     renderTicketList();
@@ -431,29 +441,24 @@
         updateListeningBadge();
         await submitTranscript(preset.transcript, preset.caller);
       }
-    }, 55);
+    }, 45);
   }
 
   // Event bindings
   els.micBtn.addEventListener("click", () => {
     if (!state.recognition) return;
-    if (state.recording) {
-      state.recognition.stop();
-    } else {
-      state.recognition.start();
-    }
+    if (state.recording) state.recognition.stop();
+    else state.recognition.start();
   });
 
   els.stopSpeakBtn.addEventListener("click", () => {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    showToast("Audio stopped");
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    showToast("Voice playback muted");
   });
 
   els.ttsToggleBtn.addEventListener("click", () => {
     state.ttsEnabled = !state.ttsEnabled;
-    els.ttsToggleBtn.textContent = `TTS Auto-Speak: ${state.ttsEnabled ? "ON" : "OFF"}`;
+    els.ttsToggleBtn.textContent = `Voice Reply: ${state.ttsEnabled ? "ON" : "OFF"}`;
     if (!state.ttsEnabled && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -468,7 +473,7 @@
     const transcript = els.transcriptInput.value.trim();
     const caller = els.callerInput.value.trim() || "Inbound Voice Caller";
     if (!transcript) {
-      showToast("Please record, simulate, or type a call transcript first.");
+      showToast("Please speak, click a sample call, or type a message first.");
       return;
     }
     await submitTranscript(transcript, caller);
@@ -531,7 +536,7 @@
     if (!t) return;
     try {
       await navigator.clipboard.writeText(t.escalation_message);
-      showToast("Copied escalation brief to clipboard");
+      showToast("Slack escalation brief copied!");
     } catch {
       showToast("Clipboard unavailable — copy from Summary section");
     }
@@ -547,6 +552,7 @@
         method: "POST",
         body: JSON.stringify({}),
       });
+      await loadTickets();
       if (!res.key_set) {
         els.aiKeyBanner.textContent = res.message;
         els.aiKeyBanner.classList.remove("hidden");
@@ -554,11 +560,6 @@
         els.aiKeyBanner.classList.add("hidden");
       }
       els.aiAnalysisBox.textContent = res.analysis;
-      await loadTickets();
-      if (!res.key_set) {
-        els.aiKeyBanner.textContent = res.message;
-        els.aiKeyBanner.classList.remove("hidden");
-      }
     } finally {
       els.aiEnhanceBtn.disabled = false;
       els.aiEnhanceBtn.textContent = "Run Cloud AI Deep-Dive";
@@ -567,7 +568,7 @@
 
   // Boot
   initSpeechRecognition();
-  drawWaveform();
+  drawEqualizer();
   refreshHealth();
   loadTickets(true);
 })();

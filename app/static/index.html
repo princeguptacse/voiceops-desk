@@ -3,234 +3,296 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoiceOps Desk — AI Voice Support &amp; Incident Command</title>
+  <title>VoiceOps Desk — AI Voice Support &amp; Incident Triage</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">VO</div>
-      <div>
-        <h1>VoiceOps Desk</h1>
-        <p class="subtitle">Hands-Free Voice Triage, Call Summaries &amp; Incident Command</p>
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>VoiceOps Desk</h1>
+            <span class="version-tag">Prototype</span>
+          </div>
+          <p class="subtitle">Instant voice-to-ticket triage, runbooks &amp; hands-free briefings</p>
+        </div>
       </div>
-    </div>
-    <div class="status-pills">
-      <span id="server-pill" class="pill pill-ok">Server: Online</span>
-      <span id="voice-pill" class="pill pill-info">Voice: Checking...</span>
-      <span id="ai-pill" class="pill pill-warn">Cloud AI: Checking...</span>
-      <button id="tts-toggle-btn" class="btn btn-ghost btn-sm" type="button" title="Toggle spoken AI briefings">
-        TTS Auto-Speak: ON
-      </button>
+
+      <div class="status-pills">
+        <span id="server-pill" class="pill pill-ok">
+          <span class="dot dot-ok"></span> Online
+        </span>
+        <span id="voice-pill" class="pill pill-info">Voice Ready</span>
+        <span id="ai-pill" class="pill pill-warn">Cloud AI: Checking...</span>
+        <button id="tts-toggle-btn" class="btn btn-ghost btn-sm" type="button" title="Toggle spoken AI briefings">
+          Voice Reply: ON
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- Left Column: Voice Intake & Hands-Free Commands -->
-    <section class="panel intake-panel">
-      <div class="panel-header">
-        <h2>Voice Call Intake</h2>
-        <span id="listening-badge" class="badge badge-idle">Idle</span>
-      </div>
-
-      <canvas id="waveform" width="400" height="68" aria-label="Audio waveform visualizer"></canvas>
-
-      <div class="mic-controls">
-        <button id="mic-btn" class="btn btn-primary" type="button">
-          Start Mic Intake
-        </button>
-        <button id="stop-speak-btn" class="btn btn-ghost btn-sm" type="button">
-          Mute Audio
-        </button>
-      </div>
-      <p id="mic-hint" class="muted small-text">
-        Click Start Mic Intake to speak, or simulate a live caller below.
-      </p>
-
-      <div class="preset-block">
-        <div class="label-row">
-          <span class="field-label">Simulate Inbound Voice Call (No Mic Needed)</span>
+  <main class="container page-content">
+    <!-- Top Section: Simple, Guided Voice Call Studio -->
+    <section class="card studio-card">
+      <div class="studio-header">
+        <div>
+          <span class="eyebrow">Step 1 &middot; Capture or Simulate a Support Call</span>
+          <h2>Start a Voice Triage in Seconds</h2>
         </div>
-        <div class="preset-grid">
-          <button class="btn btn-chip" type="button" data-preset="checkout">P1: Checkout 502 Outage</button>
-          <button class="btn btn-chip" type="button" data-preset="sso">P2: SSO Login Loop</button>
-          <button class="btn btn-chip" type="button" data-preset="billing">P3: Invoice Export Delay</button>
+        <div class="kpi-strip">
+          <div class="mini-stat">
+            <span class="mini-stat-label">Open</span>
+            <strong id="kpi-open">0</strong>
+          </div>
+          <div class="mini-stat mini-stat-danger">
+            <span class="mini-stat-label">P1 Urgent</span>
+            <strong id="kpi-p1">0</strong>
+          </div>
+          <div class="mini-stat mini-stat-success">
+            <span class="mini-stat-label">Resolved</span>
+            <strong id="kpi-resolved">0</strong>
+          </div>
         </div>
       </div>
 
-      <form id="intake-form" class="intake-form">
-        <label class="field-label" for="caller-input">Caller Name / Account</label>
-        <input id="caller-input" type="text" value="Devon M. (Merchant Ops)" placeholder="Caller name or role" />
-
-        <label class="field-label" for="transcript-input">Live Call Transcript</label>
-        <textarea
-          id="transcript-input"
-          rows="5"
-          placeholder="Speak or type what the customer is reporting (e.g. 'Checkout API is returning 502 errors for 40% of users in Mumbai...')"
-        ></textarea>
-
-        <div class="form-actions">
-          <button id="triage-submit-btn" class="btn btn-accent" type="submit">
-            Triage &amp; Log Incident
-          </button>
-          <button id="clear-transcript-btn" class="btn btn-ghost btn-sm" type="button">
-            Clear
-          </button>
-        </div>
-      </form>
-
-      <div class="command-block">
-        <div class="label-row">
-          <span class="field-label">Hands-Free Operator Command (Active Ticket)</span>
-        </div>
-        <form id="command-form" class="command-row">
-          <input
-            id="command-input"
-            type="text"
-            placeholder="e.g. 'Escalate to P1', 'Assign to Payments', 'Read summary'"
-          />
-          <button class="btn btn-secondary btn-sm" type="submit">Run</button>
-        </form>
-        <div class="quick-commands">
-          <button class="btn btn-chip" type="button" data-cmd="Read summary">Read Summary</button>
-          <button class="btn btn-chip" type="button" data-cmd="Escalate to P1">Escalate P1</button>
-          <button class="btn btn-chip" type="button" data-cmd="Assign to Payments">Assign Payments</button>
-          <button class="btn btn-chip" type="button" data-cmd="Resolve ticket">Resolve</button>
-        </div>
-        <p id="command-feedback" class="muted small-text"></p>
-      </div>
-    </section>
-
-    <!-- Middle Column: KPI Strip & Incident Queue -->
-    <section class="panel queue-panel">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">Open</span>
-          <strong id="kpi-open" class="kpi-value">0</strong>
-        </div>
-        <div class="kpi-card kpi-danger">
-          <span class="kpi-label">P1 Critical</span>
-          <strong id="kpi-p1" class="kpi-value">0</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Avg Triage</span>
-          <strong id="kpi-triage" class="kpi-value">1.8s</strong>
-        </div>
-        <div class="kpi-card kpi-success">
-          <span class="kpi-label">Resolved</span>
-          <strong id="kpi-resolved" class="kpi-value">0</strong>
-        </div>
-      </div>
-
-      <div class="queue-controls">
-        <input id="search-input" type="search" placeholder="Search tickets, service, team, ID..." />
-        <div class="filter-tabs" role="tablist">
-          <button class="tab active" type="button" data-filter="ALL">All</button>
-          <button class="tab" type="button" data-filter="P1">P1</button>
-          <button class="tab" type="button" data-filter="P2">P2</button>
-          <button class="tab" type="button" data-filter="P3">P3</button>
-          <button class="tab" type="button" data-filter="Resolved">Resolved</button>
-        </div>
-      </div>
-
-      <div id="ticket-list" class="ticket-list" aria-live="polite"></div>
-    </section>
-
-    <!-- Right Column: Selected Incident Workbench -->
-    <section class="panel detail-panel">
-      <div id="detail-empty" class="empty-state">
-        Select an incident from the queue or log a new voice call.
-      </div>
-
-      <div id="detail-content" class="hidden">
-        <div class="detail-top">
-          <div>
-            <div class="detail-meta-row">
-              <span id="detail-id" class="ticket-id">VO-1042</span>
-              <span id="detail-sev-badge" class="sev-badge sev-P1">P1</span>
-              <span id="detail-sla" class="sla-tag">SLA: 15m</span>
+      <div class="studio-grid">
+        <!-- Left: Demo Call Scenarios + Mic -->
+        <div class="studio-left">
+          <div class="mic-hero">
+            <div class="mic-top-row">
+              <button id="mic-btn" class="btn btn-primary btn-lg" type="button">
+                <span class="mic-dot"></span>
+                <span id="mic-btn-label">Tap to Speak (Mic)</span>
+              </button>
+              <button id="stop-speak-btn" class="btn btn-ghost btn-sm" type="button">
+                Mute Voice
+              </button>
+              <span id="listening-badge" class="badge badge-idle">Ready</span>
             </div>
-            <h2 id="detail-title">Incident Title</h2>
-            <p id="detail-caller" class="muted small-text"></p>
+
+            <canvas id="waveform" width="520" height="54" aria-label="Audio level equalizer"></canvas>
+            <p id="mic-hint" class="helper-text">
+              No microphone? Click any sample customer call below to see live voice streaming &amp; auto-triage.
+            </p>
           </div>
-          <div class="detail-actions-top">
-            <button id="speak-brief-btn" class="btn btn-secondary btn-sm" type="button">Speak Brief</button>
-            <button id="copy-escalation-btn" class="btn btn-ghost btn-sm" type="button">Copy Escalation</button>
+
+          <div class="preset-section">
+            <span class="section-label">Try a Sample Inbound Call</span>
+            <div class="preset-cards">
+              <button class="preset-card" type="button" data-preset="checkout">
+                <span class="sev-pill sev-P1">P1 Critical</span>
+                <strong>Checkout 502 Outage</strong>
+                <span>45% UPI payments failing in ap-south</span>
+              </button>
+              <button class="preset-card" type="button" data-preset="sso">
+                <span class="sev-pill sev-P2">P2 High</span>
+                <strong>SSO Login Loop</strong>
+                <span>40 enterprise users seeing 401 errors</span>
+              </button>
+              <button class="preset-card" type="button" data-preset="billing">
+                <span class="sev-pill sev-P3">P3 Normal</span>
+                <strong>Invoice Export Delay</strong>
+                <span>Monthly PDF billing job taking 6 mins</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="control-strip">
-          <label>
-            <span>Status</span>
-            <select id="detail-status-select">
-              <option value="Open">Open</option>
-              <option value="Investigating">Investigating</option>
-              <option value="Resolved">Resolved</option>
-            </select>
-          </label>
-          <label>
-            <span>Severity</span>
-            <select id="detail-severity-select">
-              <option value="P1">P1 (15m SLA)</option>
-              <option value="P2">P2 (60m SLA)</option>
-              <option value="P3">P3 (240m SLA)</option>
-            </select>
-          </label>
-          <label>
-            <span>Owner Team</span>
-            <select id="detail-team-select">
-              <option value="Payments">Payments</option>
-              <option value="Identity">Identity</option>
-              <option value="SRE / Infra">SRE / Infra</option>
-              <option value="Data Platform">Data Platform</option>
-              <option value="Billing Ops">Billing Ops</option>
-              <option value="Backend Core">Backend Core</option>
-              <option value="Security">Security</option>
-              <option value="Support Ops">Support Ops</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="card-section">
-          <h3>Extracted Signals &amp; Routing</h3>
-          <div class="routing-row">
-            <span><strong>Category:</strong> <span id="detail-category"></span></span>
-            <span><strong>Service:</strong> <span id="detail-service"></span></span>
+        <!-- Right: Caller + Transcript Form -->
+        <form id="intake-form" class="studio-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="caller-input">Caller Name / Team</label>
+              <input id="caller-input" type="text" value="Devon M. (Merchant Ops)" placeholder="e.g. Ananya (Customer Ops)" />
+            </div>
           </div>
-          <div id="detail-signals" class="signal-chips"></div>
-        </div>
 
-        <div class="card-section">
-          <h3>Call Summary</h3>
-          <ul id="detail-summary" class="summary-list"></ul>
-          <details class="transcript-details">
-            <summary>View Raw Call Transcript</summary>
-            <p id="detail-transcript" class="raw-transcript"></p>
-          </details>
-        </div>
+          <div class="form-group flex-grow">
+            <label class="field-label" for="transcript-input">Live Transcript (Speak, Simulate, or Type)</label>
+            <textarea
+              id="transcript-input"
+              rows="5"
+              placeholder="Example: 'Our Checkout API is throwing 502 errors for 40% of users in Mumbai...'"
+            ></textarea>
+          </div>
 
-        <div class="card-section">
-          <h3>Mitigation Runbook</h3>
-          <div id="detail-runbook" class="runbook-list"></div>
-        </div>
-
-        <div class="card-section">
-          <div class="section-header-row">
-            <h3>Cloud AI Deep-Dive</h3>
-            <button id="ai-enhance-btn" class="btn btn-accent btn-sm" type="button">
-              Run Cloud AI Deep-Dive
+          <div class="form-actions">
+            <button id="triage-submit-btn" class="btn btn-accent" type="submit">
+              Analyze &amp; Log Incident
+            </button>
+            <button id="clear-transcript-btn" class="btn btn-ghost" type="button">
+              Clear
             </button>
           </div>
-          <div id="ai-key-banner" class="key-banner hidden"></div>
-          <pre id="ai-analysis-box" class="ai-box">Click "Run Cloud AI Deep-Dive" to generate root-cause &amp; comms synthesis (uses local fallback if cloud key is not set).</pre>
-        </div>
-
-        <div class="card-section">
-          <h3>Audit Timeline</h3>
-          <ul id="detail-events" class="timeline-list"></ul>
-        </div>
+        </form>
       </div>
     </section>
+
+    <!-- Bottom Workspace: Ticket Queue + Active Workbench -->
+    <div class="desk-grid">
+      <!-- Queue Column -->
+      <aside class="card queue-card">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">Step 2 &middot; Live Queue</span>
+            <h2>Incident Queue</h2>
+          </div>
+        </div>
+
+        <div class="queue-controls">
+          <input id="search-input" type="search" placeholder="Search by ID, service, team, keyword..." />
+          <div class="filter-tabs" role="tablist">
+            <button class="tab active" type="button" data-filter="ALL">All</button>
+            <button class="tab" type="button" data-filter="P1">P1</button>
+            <button class="tab" type="button" data-filter="P2">P2</button>
+            <button class="tab" type="button" data-filter="P3">P3</button>
+            <button class="tab" type="button" data-filter="Resolved">Resolved</button>
+          </div>
+        </div>
+
+        <div id="ticket-list" class="ticket-list" aria-live="polite"></div>
+      </aside>
+
+      <!-- Detail Workbench -->
+      <section class="card detail-card">
+        <div id="detail-empty" class="empty-state">
+          <h3>No incident selected</h3>
+          <p>Choose any incident from the queue on the left, or start a sample call above.</p>
+        </div>
+
+        <div id="detail-content" class="hidden">
+          <div class="detail-header">
+            <div>
+              <div class="detail-badges">
+                <span id="detail-id" class="ticket-id">VO-1042</span>
+                <span id="detail-sev-badge" class="sev-pill sev-P1">P1</span>
+                <span id="detail-sla" class="sla-pill">SLA: 15m</span>
+              </div>
+              <h2 id="detail-title">Incident Title</h2>
+              <p id="detail-caller" class="meta-line"></p>
+            </div>
+            <div class="detail-header-actions">
+              <button id="speak-brief-btn" class="btn btn-secondary btn-sm" type="button">
+                Speak Briefing
+              </button>
+              <button id="copy-escalation-btn" class="btn btn-ghost btn-sm" type="button">
+                Copy Slack Brief
+              </button>
+            </div>
+          </div>
+
+          <div class="control-strip">
+            <label>
+              <span>Status</span>
+              <select id="detail-status-select">
+                <option value="Open">Open</option>
+                <option value="Investigating">Investigating</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </label>
+            <label>
+              <span>Priority</span>
+              <select id="detail-severity-select">
+                <option value="P1">P1 Critical (15m SLA)</option>
+                <option value="P2">P2 High (60m SLA)</option>
+                <option value="P3">P3 Normal (240m SLA)</option>
+              </select>
+            </label>
+            <label>
+              <span>Assigned Team</span>
+              <select id="detail-team-select">
+                <option value="Payments">Payments</option>
+                <option value="Identity">Identity</option>
+                <option value="SRE / Infra">SRE / Infra</option>
+                <option value="Data Platform">Data Platform</option>
+                <option value="Billing Ops">Billing Ops</option>
+                <option value="Backend Core">Backend Core</option>
+                <option value="Security">Security</option>
+                <option value="Support Ops">Support Ops</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Hands-Free Operator Command Bar -->
+          <div class="subcard command-subcard">
+            <div class="subcard-head">
+              <h3>Step 3 &middot; Hands-Free Quick Actions</h3>
+              <span id="command-feedback" class="feedback-text"></span>
+            </div>
+            <form id="command-form" class="command-row">
+              <input
+                id="command-input"
+                type="text"
+                placeholder="Type or click a quick action: e.g. 'Escalate to P1', 'Assign to Payments', 'Read summary'"
+              />
+              <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+            </form>
+            <div class="quick-commands">
+              <button class="btn btn-chip" type="button" data-cmd="Read summary">Read Summary</button>
+              <button class="btn btn-chip" type="button" data-cmd="Escalate to P1">Escalate to P1</button>
+              <button class="btn btn-chip" type="button" data-cmd="Assign to Payments">Assign Payments</button>
+              <button class="btn btn-chip" type="button" data-cmd="Resolve ticket">Mark Resolved</button>
+            </div>
+          </div>
+
+          <!-- Summary & Signals Split -->
+          <div class="info-two-col">
+            <div class="subcard">
+              <h3>Auto Call Summary</h3>
+              <ul id="detail-summary" class="summary-list"></ul>
+              <details class="transcript-details">
+                <summary>View full raw transcript</summary>
+                <p id="detail-transcript" class="raw-transcript"></p>
+              </details>
+            </div>
+
+            <div class="subcard">
+              <h3>Detected Signals &amp; Routing</h3>
+              <div class="routing-meta">
+                <div><span class="meta-label">Category</span><strong id="detail-category"></strong></div>
+                <div><span class="meta-label">Service</span><strong id="detail-service"></strong></div>
+              </div>
+              <div id="detail-signals" class="signal-chips"></div>
+            </div>
+          </div>
+
+          <!-- Runbook Checklist -->
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>Mitigation Runbook</h3>
+              <span id="runbook-progress" class="meta-line"></span>
+            </div>
+            <div id="detail-runbook" class="runbook-list"></div>
+          </div>
+
+          <!-- Optional Cloud AI Deep-Dive -->
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>AI Root-Cause &amp; Comms Synthesis</h3>
+              <button id="ai-enhance-btn" class="btn btn-accent btn-sm" type="button">
+                Run Cloud AI Deep-Dive
+              </button>
+            </div>
+            <div id="ai-key-banner" class="key-banner hidden"></div>
+            <pre id="ai-analysis-box" class="ai-box">Click "Run Cloud AI Deep-Dive" to generate root-cause &amp; customer comms synthesis (automatically uses local triage fallback if no API key is set).</pre>
+          </div>
+
+          <!-- Audit Timeline -->
+          <div class="subcard">
+            <h3>Activity Timeline</h3>
+            <ul id="detail-events" class="timeline-list"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
