@@ -1,17 +1,17 @@
 (() => {
   const PRESET_CALLS = {
     checkout: {
-      caller: "Neha S. (VP Commerce)",
+      caller: "Neha S. (Merchant Ops)",
       transcript:
         "Alert! Our Checkout API in ap-south is throwing 502 and 504 errors for 45% of UPI payments. Over 850 customers are stuck on the payment screen with 15 second timeouts.",
     },
     sso: {
-      caller: "Liam W. (Enterprise IT)",
+      caller: "Liam W. (IT Admin)",
       transcript:
         "Hi support, we are seeing an intermittent SSO login loop on Auth Gateway since the morning deploy. Around 40 accounts in Europe are getting 401 unauthorized errors.",
     },
     billing: {
-      caller: "Rohan V. (Accounting)",
+      caller: "Rohan V. (Finance)",
       transcript:
         "Quick question on Billing Engine: our monthly PDF invoice export is taking around 6 minutes to generate today, can you check if the export queue is backed up?",
     },
@@ -24,18 +24,13 @@
     search: "",
     ttsEnabled: true,
     recording: false,
-    simulating: false,
     recognition: null,
     simTimer: null,
-    wavePhase: 0,
   };
 
   const els = {
-    voicePill: document.getElementById("voice-pill"),
     aiPill: document.getElementById("ai-pill"),
     ttsToggleBtn: document.getElementById("tts-toggle-btn"),
-    listeningBadge: document.getElementById("listening-badge"),
-    waveform: document.getElementById("waveform"),
     micBtn: document.getElementById("mic-btn"),
     micBtnLabel: document.getElementById("mic-btn-label"),
     stopSpeakBtn: document.getElementById("stop-speak-btn"),
@@ -48,22 +43,19 @@
     commandInput: document.getElementById("command-input"),
     commandFeedback: document.getElementById("command-feedback"),
     kpiOpen: document.getElementById("kpi-open"),
-    kpiP1: document.getElementById("kpi-p1"),
-    kpiResolved: document.getElementById("kpi-resolved"),
     searchInput: document.getElementById("search-input"),
     ticketList: document.getElementById("ticket-list"),
     detailEmpty: document.getElementById("detail-empty"),
     detailContent: document.getElementById("detail-content"),
     detailId: document.getElementById("detail-id"),
     detailSevBadge: document.getElementById("detail-sev-badge"),
+    detailTeamPill: document.getElementById("detail-team-pill"),
     detailSla: document.getElementById("detail-sla"),
     detailTitle: document.getElementById("detail-title"),
     detailCaller: document.getElementById("detail-caller"),
     detailStatusSelect: document.getElementById("detail-status-select"),
     detailSeveritySelect: document.getElementById("detail-severity-select"),
     detailTeamSelect: document.getElementById("detail-team-select"),
-    detailCategory: document.getElementById("detail-category"),
-    detailService: document.getElementById("detail-service"),
     detailSignals: document.getElementById("detail-signals"),
     detailSummary: document.getElementById("detail-summary"),
     detailTranscript: document.getElementById("detail-transcript"),
@@ -82,7 +74,7 @@
     els.toast.textContent = msg;
     els.toast.classList.remove("hidden");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => els.toast.classList.add("hidden"), 2800);
+    showToast._t = setTimeout(() => els.toast.classList.add("hidden"), 2600);
   }
 
   function speak(text) {
@@ -90,7 +82,6 @@
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.rate = 1.02;
-    utter.pitch = 1.0;
     window.speechSynthesis.speak(utter);
   }
 
@@ -100,71 +91,18 @@
       ...options,
     });
     const data = await resp.json();
-    if (!resp.ok) {
-      throw new Error(data.error || "Request failed");
-    }
+    if (!resp.ok) throw new Error(data.error || "Request failed");
     return data;
-  }
-
-  function drawEqualizer() {
-    const ctx = els.waveform.getContext("2d");
-    const w = els.waveform.width;
-    const h = els.waveform.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const active = state.recording || state.simulating;
-    state.wavePhase += active ? 0.16 : 0.04;
-
-    const bars = 44;
-    const gap = w / bars;
-    const barW = Math.max(4, gap * 0.52);
-
-    ctx.fillStyle = state.recording ? "#dc2626" : state.simulating ? "#0d9488" : "#cbd5e1";
-
-    for (let i = 0; i < bars; i++) {
-      const env = Math.sin((i / (bars - 1)) * Math.PI);
-      const wave = Math.abs(Math.sin(i * 0.42 + state.wavePhase) * Math.cos(i * 0.17 - state.wavePhase * 0.7));
-      const barH = active ? 8 + wave * (h - 14) * (0.45 + 0.55 * env) : 6 + wave * 10 * env;
-      const x = i * gap + (gap - barW) / 2;
-      const y = (h - barH) / 2;
-      ctx.beginPath();
-      if (ctx.roundRect) {
-        ctx.roundRect(x, y, barW, barH, 3);
-      } else {
-        ctx.rect(x, y, barW, barH);
-      }
-      ctx.fill();
-    }
-    requestAnimationFrame(drawEqualizer);
-  }
-
-  function updateListeningBadge() {
-    if (state.recording) {
-      els.listeningBadge.textContent = "Listening";
-      els.listeningBadge.className = "badge badge-live";
-    } else if (state.simulating) {
-      els.listeningBadge.textContent = "Call Streaming";
-      els.listeningBadge.className = "badge badge-sim";
-    } else {
-      els.listeningBadge.textContent = "Ready";
-      els.listeningBadge.className = "badge badge-idle";
-    }
   }
 
   function initSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      els.voicePill.textContent = "Voice: Sample & Text Mode";
-      els.voicePill.className = "pill pill-info";
       els.micBtn.disabled = true;
-      els.micBtnLabel.textContent = "Mic Unsupported in Browser";
-      els.micHint.textContent =
-        "Use Chrome/Edge for live mic speech, or click any sample inbound call card below.";
+      els.micBtnLabel.textContent = "Mic Unsupported";
+      els.micHint.textContent = "Use Chrome/Edge for live voice mic, or click a sample call above.";
       return;
     }
-
-    els.voicePill.textContent = "Voice: Mic + Speech Ready";
-    els.voicePill.className = "pill pill-info";
 
     const rec = new SpeechRec();
     rec.continuous = true;
@@ -177,35 +115,29 @@
       finalBuffer = els.transcriptInput.value ? els.transcriptInput.value + " " : "";
       els.micBtnLabel.textContent = "Stop Listening";
       els.micBtn.classList.add("recording");
-      updateListeningBadge();
     };
 
     rec.onresult = (event) => {
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const piece = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalBuffer += piece + " ";
-        } else {
-          interim += piece;
-        }
+        if (event.results[i].isFinal) finalBuffer += piece + " ";
+        else interim += piece;
       }
       els.transcriptInput.value = (finalBuffer + interim).trim();
     };
 
     rec.onerror = (event) => {
-      showToast(`Mic notice: ${event.error}. You can use a sample call or type instead.`);
+      showToast(`Mic notice: ${event.error}`);
       state.recording = false;
-      els.micBtnLabel.textContent = "Tap to Speak (Mic)";
+      els.micBtnLabel.textContent = "Tap to Speak";
       els.micBtn.classList.remove("recording");
-      updateListeningBadge();
     };
 
     rec.onend = () => {
       state.recording = false;
-      els.micBtnLabel.textContent = "Tap to Speak (Mic)";
+      els.micBtnLabel.textContent = "Tap to Speak";
       els.micBtn.classList.remove("recording");
-      updateListeningBadge();
     };
 
     state.recognition = rec;
@@ -216,29 +148,22 @@
       const health = await api("/api/health");
       const p = health.providers;
       if (p.cloud_ai_ready) {
-        els.aiPill.textContent = `Cloud AI: Connected (${p.llm_provider})`;
+        els.aiPill.textContent = `Cloud AI: ${p.llm_provider}`;
         els.aiPill.className = "pill pill-ok";
       } else {
-        els.aiPill.textContent = "Cloud AI: key not set (Local Mode)";
+        els.aiPill.textContent = "Cloud Key: key not set (Local Mode)";
         els.aiPill.className = "pill pill-warn";
       }
     } catch {
-      els.aiPill.textContent = "Cloud AI: Offline";
+      els.aiPill.textContent = "Offline";
     }
-  }
-
-  function renderMetrics(metrics) {
-    if (!metrics) return;
-    els.kpiOpen.textContent = metrics.open;
-    els.kpiP1.textContent = metrics.p1_critical;
-    els.kpiResolved.textContent = metrics.resolved;
   }
 
   function renderTicketList() {
     const q = state.search.trim().toLowerCase();
     const filtered = state.tickets.filter((t) => {
       if (state.filter === "Resolved" && t.status !== "Resolved") return false;
-      if (["P1", "P2", "P3"].includes(state.filter) && t.severity !== state.filter) return false;
+      if (state.filter === "OPEN" && t.status === "Resolved") return false;
       if (!q) return true;
       return [t.id, t.title, t.service, t.team, t.caller, t.transcript]
         .join(" ")
@@ -248,7 +173,7 @@
 
     els.ticketList.innerHTML = "";
     if (!filtered.length) {
-      els.ticketList.innerHTML = '<div class="empty-state">No incidents match this filter.</div>';
+      els.ticketList.innerHTML = '<div class="empty-state">No matching tickets.</div>';
       return;
     }
 
@@ -264,10 +189,7 @@
           <span class="status-tag ${t.status}">${t.status}</span>
         </div>
         <div class="ticket-card-title"></div>
-        <div class="ticket-card-meta">
-          <span>${t.service} &middot; ${t.team}</span>
-          <span>SLA ${t.sla_minutes}m</span>
-        </div>
+        <div class="ticket-card-meta">${t.team} &middot; ${t.sla_minutes}m SLA</div>
       `;
       card.querySelector(".ticket-card-title").textContent = t.title;
       card.addEventListener("click", () => {
@@ -292,16 +214,14 @@
     els.detailId.textContent = ticket.id;
     els.detailSevBadge.textContent = ticket.severity;
     els.detailSevBadge.className = `sev-pill sev-${ticket.severity}`;
-    els.detailSla.textContent = `SLA: ${ticket.sla_minutes}m`;
+    els.detailTeamPill.textContent = ticket.team;
+    els.detailSla.textContent = `${ticket.sla_minutes}m SLA`;
     els.detailTitle.textContent = ticket.title;
-    els.detailCaller.textContent = `Reported by ${ticket.caller} • Last updated ${ticket.updated_at}`;
+    els.detailCaller.textContent = `${ticket.caller} • ${ticket.service}`;
 
     els.detailStatusSelect.value = ticket.status;
     els.detailSeveritySelect.value = ticket.severity;
     els.detailTeamSelect.value = ticket.team;
-
-    els.detailCategory.textContent = ticket.category;
-    els.detailService.textContent = ticket.service;
 
     els.detailSignals.innerHTML = "";
     for (const sig of ticket.signals || []) {
@@ -322,7 +242,7 @@
 
     const steps = ticket.runbook_steps || [];
     const doneSteps = steps.filter((s) => s.done).length;
-    els.runbookProgress.textContent = `${doneSteps} of ${steps.length} completed`;
+    els.runbookProgress.textContent = `${doneSteps}/${steps.length} done`;
 
     els.detailRunbook.innerHTML = "";
     for (const step of steps) {
@@ -344,9 +264,12 @@
     }
 
     els.aiKeyBanner.classList.add("hidden");
-    els.aiAnalysisBox.textContent =
-      ticket.ai_analysis ||
-      'Click "Run Cloud AI Deep-Dive" to generate root-cause & customer comms synthesis (automatically uses local triage fallback if no API key is set).';
+    if (ticket.ai_analysis) {
+      els.aiAnalysisBox.textContent = ticket.ai_analysis;
+      els.aiAnalysisBox.classList.remove("hidden");
+    } else {
+      els.aiAnalysisBox.classList.add("hidden");
+    }
 
     els.detailEvents.innerHTML = "";
     for (const ev of ticket.events || []) {
@@ -368,7 +291,7 @@
   async function loadTickets(selectFirst = false) {
     const data = await api("/api/tickets");
     state.tickets = data.tickets;
-    renderMetrics(data.metrics);
+    els.kpiOpen.textContent = data.metrics.open;
 
     if (selectFirst && state.tickets.length && !state.selectedId) {
       state.selectedId = state.tickets[0].id;
@@ -387,18 +310,17 @@
     });
     state.selectedId = res.ticket.id;
     await loadTickets();
-    showToast(`Logged ${res.ticket.id} as ${res.ticket.severity} (${res.ticket.team})`);
+    showToast(`Created ${res.ticket.id} (${res.ticket.severity} · ${res.ticket.team})`);
     speak(res.ticket.spoken_brief);
   }
 
   async function updateSelectedTicket(updates) {
     const t = selectedTicket();
     if (!t) return;
-    const res = await api(`/api/tickets/${encodeURIComponent(t.id)}`, {
+    await api(`/api/tickets/${encodeURIComponent(t.id)}`, {
       method: "PATCH",
       body: JSON.stringify(updates),
     });
-    renderMetrics(res.metrics);
     await loadTickets();
   }
 
@@ -413,7 +335,6 @@
       body: JSON.stringify({ command }),
     });
     els.commandFeedback.textContent = res.message;
-    renderMetrics(res.metrics);
     await loadTickets();
     speak(res.spoken_text || res.message);
   }
@@ -428,20 +349,15 @@
     const words = preset.transcript.split(" ");
     let idx = 0;
 
-    state.simulating = true;
-    updateListeningBadge();
-
     state.simTimer = setInterval(async () => {
       if (idx < words.length) {
         els.transcriptInput.value += (idx === 0 ? "" : " ") + words[idx];
         idx += 1;
       } else {
         clearInterval(state.simTimer);
-        state.simulating = false;
-        updateListeningBadge();
         await submitTranscript(preset.transcript, preset.caller);
       }
-    }, 45);
+    }, 35);
   }
 
   // Event bindings
@@ -453,7 +369,7 @@
 
   els.stopSpeakBtn.addEventListener("click", () => {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    showToast("Voice playback muted");
+    showToast("Audio muted");
   });
 
   els.ttsToggleBtn.addEventListener("click", () => {
@@ -471,9 +387,9 @@
   els.intakeForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const transcript = els.transcriptInput.value.trim();
-    const caller = els.callerInput.value.trim() || "Inbound Voice Caller";
+    const caller = els.callerInput.value.trim() || "Customer Call";
     if (!transcript) {
-      showToast("Please speak, click a sample call, or type a message first.");
+      showToast("Speak, pick a sample, or type a message first.");
       return;
     }
     await submitTranscript(transcript, caller);
@@ -481,8 +397,6 @@
 
   els.clearTranscriptBtn.addEventListener("click", () => {
     clearInterval(state.simTimer);
-    state.simulating = false;
-    updateListeningBadge();
     els.transcriptInput.value = "";
   });
 
@@ -536,9 +450,9 @@
     if (!t) return;
     try {
       await navigator.clipboard.writeText(t.escalation_message);
-      showToast("Slack escalation brief copied!");
+      showToast("Brief copied!");
     } catch {
-      showToast("Clipboard unavailable — copy from Summary section");
+      showToast("Clipboard unavailable");
     }
   });
 
@@ -546,7 +460,7 @@
     const t = selectedTicket();
     if (!t) return;
     els.aiEnhanceBtn.disabled = true;
-    els.aiEnhanceBtn.textContent = "Synthesizing...";
+    els.aiEnhanceBtn.textContent = "Working...";
     try {
       const res = await api(`/api/tickets/${encodeURIComponent(t.id)}/ai-enhance`, {
         method: "POST",
@@ -560,15 +474,15 @@
         els.aiKeyBanner.classList.add("hidden");
       }
       els.aiAnalysisBox.textContent = res.analysis;
+      els.aiAnalysisBox.classList.remove("hidden");
     } finally {
       els.aiEnhanceBtn.disabled = false;
-      els.aiEnhanceBtn.textContent = "Run Cloud AI Deep-Dive";
+      els.aiEnhanceBtn.textContent = "AI Deep-Dive";
     }
   });
 
   // Boot
   initSpeechRecognition();
-  drawEqualizer();
   refreshHealth();
   loadTickets(true);
 })();

@@ -136,7 +136,7 @@ class TestVoiceOpsHTTPHandler(unittest.TestCase):
         status, html = self._dispatch("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn("VoiceOps Desk", html)
-        self.assertIn("Start a Voice Triage in Seconds", html)
+        self.assertIn("New Voice Call", html)
 
     def test_health_and_full_ticket_flow(self) -> None:
         status, raw = self._dispatch("GET", "/api/health")
