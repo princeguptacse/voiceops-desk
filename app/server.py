@@ -42,6 +42,7 @@ def make_handler(app_state: VoiceOpsApplication) -> type[BaseHTTPRequestHandler]
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(body)
 
@@ -54,6 +55,7 @@ def make_handler(app_state: VoiceOpsApplication) -> type[BaseHTTPRequestHandler]
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", f"{mime_type or 'application/octet-stream'}; charset=utf-8")
             self.send_header("Content-Length", str(len(content)))
+            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(content)
 
@@ -268,12 +270,18 @@ def make_handler(app_state: VoiceOpsApplication) -> type[BaseHTTPRequestHandler]
     return VoiceOpsHandler
 
 
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer with immediate socket reuse for clean restarts."""
+
+    allow_reuse_address = True
+
+
 def create_server(settings: Settings | None = None) -> tuple[ThreadingHTTPServer, VoiceOpsApplication]:
     """Instantiate the VoiceOps HTTP server without starting the loop."""
     cfg = settings or load_settings()
     store = VoiceOpsStore(cfg.db_path)
     app_state = VoiceOpsApplication(cfg, store)
-    server = ThreadingHTTPServer((cfg.host, cfg.port), make_handler(app_state))
+    server = ReusableThreadingHTTPServer((cfg.host, cfg.port), make_handler(app_state))
     return server, app_state
 
 
